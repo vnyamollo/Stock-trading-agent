@@ -1,6 +1,6 @@
 # LLM Trading Agent with BM25 Memory and LoRA Fine-Tuning
 
-An LLM stock-trading agent built on **Qwen2.5-1.5B-Instruct**. The model researches stocks by calling data tools in a multi-turn loop, learns from its past trades through a BM25 retrieval memory, is fine-tuned with LoRA on its own backtested decisions, and places orders on the **Alpaca** paper-trading API. Built as a course project at WPI (Fall 2026), starting from a course-provided starter notebook. Paper trading only.
+An LLM-powered stock trading agent built on **Qwen2.5-1.5B-Instruct**. The agent researches stocks through a multi-turn interaction with data tools, learns from past trades using a BM25-based retrieval memory, and fine-tunes its decision-making through LoRA using its own backtested trading decisions. It executes trades through the **Alpaca** paper-trading API. Developed as an NLP course project at WPI (Fall 2026).
 
 ## How it works
 
@@ -14,14 +14,11 @@ flowchart LR
     O --> R[Reflection<br/>after 30 loops]
     R --> M
 ```
-
-1. **Research:** each loop researches up to 5 stocks: the 3 largest positions plus a rotating slice of the 100-stock universe. News and indicators are pre-fetched into the prompt, and the agent can call more tools for up to 6 turns per decision.
-2. **Tools:** news from Alpaca; RSI and live quotes from Alpha Vantage; MACD and price history computed from yfinance. Results are cached on Google Drive.
-3. **Robust parsing:** a 1.5B model often breaks the output format, so tool calls with a missing closing tag, arguments sent as strings, and decision JSON surrounded by reasoning text are all recovered. Orders are normalised (`"BUY"`, `"nvda"`, `"5"`) before validation.
-4. **Execution rules:** market orders only, 1–50 shares per order, whitelisted symbols only, and sells capped at the shares held (no shorting).
-5. **Memory:** 30 loops after an order, a reflection is written. Python computes the facts (stock, action, gain or loss on the trade itself); the LLM adds a one-sentence rule, which is kept only if it refers to signals that were actually observed and does not repeat a losing action. Lessons are retrieved by keyword overlap and ranked with BM25.
-
-The loop counter and pending reflections are saved to Drive after every iteration, so a disconnected Colab session resumes where it stopped.
+1. **Stock Research:** In each decision loop, the agent researches up to five stocks: its three largest holdings and a rotating selection from a 100-stock universe. News and technical indicators are pre-fetched and added to the prompt, while the agent can request additional data through tool calls for up to six turns per decision.
+2. **Data Tools:** Retrieves market news from Alpaca, RSI and live quotes from Alpha Vantage, and MACD and historical price data computed using yfinance. Retrieved data is cached on Google Drive to reduce redundant API calls.
+3. **Robust Output Parsing:** Since smaller language models can struggle with structured output, the agent includes recovery mechanisms for malformed tool calls, missing closing tags, string-formatted arguments, and decision JSON embedded within reasoning text. Orders are also normalized (e.g., `"BUY"`, `"nvda"`, `"5"`) before validation.
+4. **Trade Execution & Risk Controls:** Supports market orders only, with position sizes limited to 1–50 shares and trading restricted to whitelisted symbols. Sell orders are capped at the number of shares currently held, preventing short selling.
+5. **Trade Reflection & Memory:** Every 30 decision loops following a trade, the agent generates a reflection on its trading experience. Python calculates the underlying trade facts (stock, action, and realized gain or loss), while the LLM contributes a one-sentence trading lesson. Lessons are retained only when they reference observed signals and do not reinforce previously losing actions. Relevant lessons are retrieved through keyword matching and ranked using BM25.
 
 ### No look-ahead in backtests
 
