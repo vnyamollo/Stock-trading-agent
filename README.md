@@ -1,4 +1,4 @@
-# Tool-Using LLM Trading Agent with BM25 Memory and LoRA Fine-Tuning
+# LLM Trading Agent with BM25 Memory and LoRA Fine-Tuning
 
 An LLM stock-trading agent built on **Qwen2.5-1.5B-Instruct**. The model researches stocks by calling data tools in a multi-turn loop, learns from its past trades through a BM25 retrieval memory, is fine-tuned with LoRA on its own backtested decisions, and places orders on the **Alpaca** paper-trading API. Built as a course project at WPI (Fall 2026), starting from a course-provided starter notebook. Paper trading only.
 
