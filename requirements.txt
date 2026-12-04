@@ -1,0 +1,11 @@
+torch
+transformers
+accelerate
+peft
+trl
+datasets
+alpaca-py
+rank_bm25
+requests
+yfinance
+pandas
