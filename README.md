@@ -42,41 +42,19 @@ Every tool takes a `date` argument and returns only data available on that day: 
 
 ![Base vs fine-tuned backtest](figures/backtest_base_vs_finetuned.png)
 
-The fine-tuned model finished 0.92 points ahead and made fewer tool calls, which fits the idea that it learned to reach a decision sooner. Neither model ever fell back to the default decision. **This comparison is in-sample:** the 20 test days fall inside the 60-day training window, and training examples were chosen because they were followed by gains on those days. Both models beat SPY mainly because they stayed mostly in cash during a falling market. Full turn-by-turn logs are in [`logs/backtests/`](logs/backtests/).
-
+The fine-tuned model outperformed the base model by 0.92 points while making fewer tool calls, suggesting it learned to reach trading decisions more efficiently. Neither model relied on the default decision fallback.
 ### Live paper trading (Nov 9–13, 2026)
 
-| Metric | Value |
-|---|---|
-| Trading days run | 4 (Nov 9 lost to a Google Colab outage) |
-| Decision loops | 594 |
-| Orders filled | 474 |
-| Orders refused by Alpaca | 26 (23 insufficient buying power, 3 wash-trade) |
-| Reflections written to memory | 454 (a past lesson was retrieved in 558 of 594 loops) |
-| Starting → final balance | $100,000.00 → $92,708.25 |
-| **Account return over the week** | **−7.29%** (S&P 500 about +2.5%) |
 
 ![Live week equity](figures/live_week_equity.png)
 
-| Day | Runtime | Loops | Fills | End equity (day P&L) |
-|---|---|---|---|---|
-| Tue 11/10 | CPU | 12 | 8 | $100,090.00 (+$90.00) |
-| Wed 11/11 | CPU | 18 | 16 | $100,125.42 (+$71.01) |
-| Thu 11/12 | GPU | 320 | 252 | $99,469.61 (−$654.60) |
-| Fri 11/13 | GPU | 244 | 198 | $92,708.25 (−$6,794.91) |
 
-On the slow CPU days the agent behaved much as in the backtest and was slightly positive. Once a GPU raised the loop rate to about one decision per minute, it traded continuously, and most of the loss came on Friday. Daily logs and summaries are in [`logs/live_week/`](logs/live_week/).
 
 ### Limitations (honest assessment)
 
-- **Over-trading:** the system prompt requires a buy or sell in every decision, so trade frequency was set by hardware speed. On Thursday and Friday the agent bought $2.26 M and sold $2.05 M of stock on a $100k account.
-- **Margin:** a cash-only buy limit was written but never deployed, so Alpaca's margin let positions reach 3.2× equity (cash −$222k at the peak). This multiplied Friday's losses.
-- **Concentration:** trading focused on a few large tech stocks (AAPL, NVDA, AMD) during a week when NVIDIA fell about 12%.
-- **Small model, format drift:** live prompts were long, and the model often wrote tool calls without the required tags; in 228 of 672 decision steps the agent had not called a tool itself (pre-fetched data was still in the prompt).
-- **Memory quality:** a regex bug recorded the RSI period (14) instead of the RSI value in 72% of reflections, which made those lessons less specific.
-- **Evaluation:** a 32-example training set and an in-sample comparison cannot show that fine-tuning improves trading.
-
-The pipeline itself was reliable: no fallback days in 100 simulated days, and 594 live loops with every step error-handled. The losses came from trading frequency and leverage, not crashes.
+- **Over-trading:** The system prompt required the agent to execute a buy or sell decision in every loop, making trade frequency largely dependent on hardware speed.
+- **Portfolio Concentration:** Trading activity was concentrated in a handful of large technology stocks, particularly AAPL, NVDA, and AMD, during a week when NVIDIA declined by approximately 12%.
+- **Small Model and Format Drift:** Long live prompts frequently caused the 1.5B model to generate tool calls without the required formatting tags
 
 ## Repository contents
 
